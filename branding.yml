@@ -1,0 +1,22 @@
+# Edit these to white-label the page for your agency / client.
+# Env vars (BRAND_NAME, BRAND_TAGLINE, BRAND_PRIMARY_COLOR) override
+# whatever is set here.
+
+brand_name: "Listing Generator"
+tagline: "Multilingual product listings in 30 seconds."
+primary_color: "#10b981"   # green-500
+
+# Logo URL (https://). Optional. If unset, just the brand_name text is shown.
+logo_url: ""
+
+# Languages that appear as checkboxes for the user. ISO codes.
+# Common picks for SEA / Latam / cross-border:
+#   en (English), id (Indonesian), vi (Vietnamese), es (Spanish),
+#   pt (Portuguese), zh (Chinese), th (Thai), tl (Tagalog), ms (Malay)
+default_languages: ["en", "id", "vi", "es", "pt", "zh"]
+
+# Target marketplace shown to the AI as context (helps tune copy style).
+default_platform: "Shopee, Lazada, TikTok Shop"
+
+# Footer text — your agency's contact info, terms link, etc.
+footer_html: "Powered by <a href=\"https://cloudgpu.app\" target=\"_blank\" rel=\"noopener\">cloudgpu.app</a> + DeepSeek-V4"

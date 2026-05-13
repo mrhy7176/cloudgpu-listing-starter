@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>__BRAND_NAME__ — __TAGLINE__</title>
+  <meta name="description" content="__TAGLINE__">
+  <style>
+    :root { --primary: __PRIMARY_COLOR__; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+           background: #f9fafb; color: #111827; line-height: 1.5; }
+    header { background: white; border-bottom: 1px solid #e5e7eb; padding: 1.5rem 2rem; text-align: center; }
+    header img { max-height: 50px; margin-bottom: 0.5rem; }
+    h1 { font-size: 1.5rem; color: var(--primary); margin-bottom: 0.25rem; }
+    .tagline { color: #6b7280; font-size: 0.95rem; }
+    main { max-width: 900px; margin: 0 auto; padding: 2rem; }
+    .form { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: #374151; }
+    input, textarea, select { width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 6px;
+                              font-size: 1rem; font-family: inherit; margin-bottom: 1.25rem; }
+    textarea { min-height: 100px; resize: vertical; }
+    .lang-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.5rem;
+                 margin-bottom: 1.25rem; }
+    .lang { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: #f9fafb;
+            border-radius: 6px; cursor: pointer; }
+    .lang input { width: auto; margin: 0; }
+    button[type=submit] { background: var(--primary); color: white; border: none; padding: 0.875rem 1.5rem;
+                          border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; }
+    button[type=submit]:hover { opacity: 0.9; }
+    button[type=submit]:disabled { opacity: 0.5; cursor: not-allowed; }
+    .result { margin-top: 2rem; }
+    .listing-card { background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.5rem;
+                    margin-bottom: 1rem; }
+    .lang-tag { display: inline-block; background: var(--primary); color: white; padding: 0.25rem 0.75rem;
+                border-radius: 999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.75rem;
+                text-transform: uppercase; }
+    .listing-title { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .listing-section { margin-top: 1rem; }
+    .listing-section h3 { font-size: 0.75rem; color: #6b7280; text-transform: uppercase;
+                          letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .listing-section ul { padding-left: 1.5rem; }
+    .copy-btn { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; padding: 0.25rem 0.75rem;
+                border-radius: 4px; font-size: 0.75rem; cursor: pointer; margin-left: 0.5rem; }
+    .copy-btn:hover { background: #e5e7eb; }
+    .copy-btn.copied { background: var(--primary); color: white; border-color: var(--primary); }
+    .loading { text-align: center; padding: 2rem; color: #6b7280; }
+    .error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 1rem; border-radius: 8px;
+             margin-top: 1rem; }
+    footer { text-align: center; padding: 2rem; color: #6b7280; font-size: 0.875rem; }
+    footer a { color: var(--primary); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="__LOGO_URL__" alt="" onerror="this.style.display='none'">
+    <h1>__BRAND_NAME__</h1>
+    <p class="tagline">__TAGLINE__</p>
+  </header>
+  <main>
+    <div class="form">
+      <form id="gen-form">
+        <label for="product_name">Product name</label>
+        <input type="text" id="product_name" name="product_name" required
+               placeholder="e.g. Hand-painted silk scarf, 35x140cm">
+
+        <label for="features">Key features (one per line)</label>
+        <textarea id="features" name="features" required placeholder="100% silk
+Hand-painted by Indonesian artisans
+12 colorways available
+Lightweight, breathable
+Gift box included"></textarea>
+
+        <label for="platform">Target platform</label>
+        <input type="text" id="platform" name="platform" value="__DEFAULT_PLATFORM__">
+
+        <label>Languages</label>
+        <div class="lang-grid" id="lang-grid"></div>
+
+        <button type="submit" id="submit-btn">Generate listings</button>
+      </form>
+      <div id="error" class="error" style="display:none"></div>
+    </div>
+    <div id="result" class="result"></div>
+  </main>
+  <footer>__FOOTER_HTML__</footer>
+
+  <script>
+    const ALL_LANGS = {
+      en: "English", id: "Bahasa Indonesia", vi: "Tiếng Việt",
+      es: "Español", pt: "Português", zh: "中文",
+      th: "ภาษาไทย", tl: "Tagalog", ms: "Bahasa Melayu"
+    };
+    const DEFAULT_LANGS = __DEFAULT_LANGS__;
+    const langGrid = document.getElementById("lang-grid");
+    Object.entries(ALL_LANGS).forEach(([code, name]) => {
+      const label = document.createElement("label");
+      label.className = "lang";
+      const checked = DEFAULT_LANGS.includes(code) ? "checked" : "";
+      label.innerHTML = `<input type="checkbox" value="${code}" ${checked}><span>${name}</span>`;
+      langGrid.appendChild(label);
+    });
+
+    const form = document.getElementById("gen-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resultDiv = document.getElementById("result");
+    const errorDiv = document.getElementById("error");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorDiv.style.display = "none";
+      resultDiv.innerHTML = '<div class="loading">Generating listings…</div>';
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Generating…";
+
+      const langs = [...document.querySelectorAll("#lang-grid input:checked")].map(x => x.value);
+      if (langs.length === 0) {
+        errorDiv.textContent = "Select at least one language.";
+        errorDiv.style.display = "block";
+        resultDiv.innerHTML = "";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Generate listings";
+        return;
+      }
+
+      try {
+        const resp = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            product_name: document.getElementById("product_name").value,
+            features: document.getElementById("features").value,
+            platform: document.getElementById("platform").value,
+            languages: langs,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data?.error?.message || "Generation failed");
+        }
+        renderListings(data.listings);
+      } catch (err) {
+        errorDiv.textContent = err.message;
+        errorDiv.style.display = "block";
+        resultDiv.innerHTML = "";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Generate listings";
+      }
+    });
+
+    function renderListings(listings) {
+      const html = Object.entries(listings).map(([lang, l]) => `
+        <div class="listing-card">
+          <div class="lang-tag">${ALL_LANGS[lang] || lang}</div>
+          <div class="listing-title">
+            ${escapeHtml(l.title || "")}
+            <button class="copy-btn" data-copy="${escapeAttr(l.title || "")}">Copy</button>
+          </div>
+          <div class="listing-section">
+            <h3>Description <button class="copy-btn" data-copy="${escapeAttr(l.description || "")}">Copy</button></h3>
+            <p>${escapeHtml(l.description || "")}</p>
+          </div>
+          <div class="listing-section">
+            <h3>Bullets <button class="copy-btn" data-copy="${escapeAttr((l.bullets || []).join("\\n"))}">Copy</button></h3>
+            <ul>${(l.bullets || []).map(b => `<li>${escapeHtml(b)}</li>`).join("")}</ul>
+          </div>
+          <div class="listing-section">
+            <h3>Hashtags <button class="copy-btn" data-copy="${escapeAttr((l.hashtags || []).join(" "))}">Copy</button></h3>
+            <p style="color:#6b7280">${(l.hashtags || []).map(h => escapeHtml(h)).join(" ")}</p>
+          </div>
+        </div>
+      `).join("");
+      resultDiv.innerHTML = html;
+      resultDiv.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          const orig = btn.textContent;
+          btn.textContent = "Copied ✓";
+          btn.classList.add("copied");
+          setTimeout(() => { btn.textContent = orig; btn.classList.remove("copied"); }, 1500);
+        });
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function escapeAttr(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+  </script>
+</body>
+</html>

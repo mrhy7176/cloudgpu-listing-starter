@@ -1,0 +1,33 @@
+{
+  "name": "cloudgpu-listing-starter",
+  "version": "0.1.0",
+  "description": "White-label e-commerce listing generator for agencies. Powered by cloudgpu.app + DeepSeek-V4. Deploy in 5 minutes, pay in USDT.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "fastify": "^4.27.0",
+    "@fastify/static": "^7.0.4",
+    "yaml": "^2.4.5"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mrhy7176/cloudgpu-listing-starter.git"
+  },
+  "keywords": [
+    "ecommerce",
+    "shopee",
+    "lazada",
+    "tiktok-shop",
+    "listing-generator",
+    "deepseek",
+    "cloudgpu",
+    "white-label",
+    "agency"
+  ]
+}
